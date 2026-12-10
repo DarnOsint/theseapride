@@ -3,7 +3,7 @@ import Image from "next/image";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import MenuNav from "@/components/MenuNav";
 import Reveal from "@/components/Reveal";
-import { getMenu, getMenuCount, formatPrice, heroImage } from "@/lib/menu";
+import { getMenu, getMenuCount, formatPrice } from "@/lib/menu";
 import { site, whatsappLink } from "@/lib/site";
 
 export const metadata = {
@@ -16,7 +16,6 @@ export const revalidate = 30;
 
 export default async function MenuPage() {
   const [menu, counts] = await Promise.all([getMenu(), getMenuCount()]);
-  const cover = menu.find((c) => c.slug === "seafood-platters")?.image ?? heroImage;
 
   return (
     <>
@@ -78,15 +77,28 @@ export default async function MenuPage() {
                     <span className="mt-1 font-mono text-xs text-ink-muted">
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <div>
-                      <h2 className="font-display text-[clamp(1.75rem,4vw,2.6rem)] leading-[1.02] tracking-[-0.02em] text-ink">
-                        {cat.displayName}
-                      </h2>
-                      {cat.note && (
-                        <p className="mt-2 max-w-lg text-sm leading-relaxed text-ink-muted">
-                          {cat.note}
-                        </p>
+                    <div className="flex items-center gap-4">
+                      {cat.image && (
+                        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-sand-200">
+                          <Image
+                            src={cat.image}
+                            alt=""
+                            fill
+                            sizes="56px"
+                            className="object-cover"
+                          />
+                        </div>
                       )}
+                      <div>
+                        <h2 className="font-display text-[clamp(1.75rem,4vw,2.6rem)] leading-[1.02] tracking-[-0.02em] text-ink">
+                          {cat.displayName}
+                        </h2>
+                        {cat.note && (
+                          <p className="mt-2 max-w-lg text-sm leading-relaxed text-ink-muted">
+                            {cat.note}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
                   <span className="shrink-0 text-xs uppercase tracking-[0.16em] text-ink-muted">
@@ -139,18 +151,36 @@ export default async function MenuPage() {
               </div>
             </section>
           ))}
+
+          {menu.length === 0 && (
+            <div className="border-t border-ink/10 py-24 text-center">
+              <p className="font-display text-3xl text-ink">The menu is being set.</p>
+              <p className="mt-2 text-sm text-ink-muted">
+                Please check back shortly, or{" "}
+                <a
+                  href={whatsappLink("Hello Sea Pride! What is on the menu today?")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-sea-600 underline-offset-4 hover:underline"
+                >
+                  ask us on WhatsApp
+                </a>
+                .
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
       {/* ─────────── Closing note ─────────── */}
       <section className="border-t border-ink/10 bg-sand-100 py-16 lg:py-20">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-[1.2fr_0.8fr]">
-          <div>
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="max-w-3xl">
             <p className="eyebrow flex items-center gap-2 text-sea-600">
               <Sparkles className="h-3.5 w-3.5" />
               A note from the kitchen
             </p>
-            <p className="mt-4 max-w-2xl font-display text-[clamp(1.5rem,3.2vw,2.3rem)] leading-[1.1] tracking-[-0.01em] text-ink">
+            <p className="mt-4 font-display text-[clamp(1.5rem,3.2vw,2.3rem)] leading-[1.1] tracking-[-0.01em] text-ink">
               Allergies or a favourite dish not listed? Tell us — the kitchen is happy to make
               something just for your table.
             </p>
@@ -161,15 +191,6 @@ export default async function MenuPage() {
               </a>
               .
             </p>
-          </div>
-          <div className="relative h-48 overflow-hidden rounded-2xl lg:h-56">
-            <Image
-              src={cover}
-              alt="Seafood platter"
-              fill
-              sizes="(max-width: 1024px) 100vw, 40vw"
-              className="object-cover"
-            />
           </div>
         </div>
       </section>

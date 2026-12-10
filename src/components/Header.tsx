@@ -4,34 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
+import Logo from "@/components/Logo";
 import { navLinks, site, whatsappLink } from "@/lib/site";
-
-function Mark() {
-  return (
-    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sea-500 text-sand-50">
-      <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
-        <path
-          d="M3 15c2.2 0 2.2-2 4.4-2s2.2 2 4.4 2 2.2-2 4.4-2 2.2 2 4.4 2"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        <path
-          d="M3 10.5c2.2 0 2.2-2 4.4-2s2.2 2 4.4 2 2.2-2 4.4-2 2.2 2 4.4 2"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          opacity="0.55"
-        />
-        <path
-          d="M12 4.5c1.3 1.1 2 2.3 2 3.4 0 .9-.8 1.5-2 1.5s-2-.6-2-1.5c0-1.1.7-2.3 2-3.4Z"
-          fill="currentColor"
-          opacity="0.9"
-        />
-      </svg>
-    </span>
-  );
-}
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -64,11 +38,8 @@ export default function Header() {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8 lg:h-20">
-        <Link href="/" className="flex items-center gap-2.5" aria-label={`${site.name} home`}>
-          <Mark />
-          <span className="font-display text-lg tracking-tight text-ink lg:text-xl">
-            The Sea&nbsp;Pride
-          </span>
+        <Link href="/" className="flex items-center" aria-label={`${site.name} home`}>
+          <Logo wordClassName="text-lg lg:text-xl" taglineClassName="hidden sm:block" />
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">

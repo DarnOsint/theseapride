@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Clock, Fish, Flame, Leaf, HeartHandshake } from "lucide-react";
 import Reveal from "@/components/Reveal";
-import { getMenu, heroImage } from "@/lib/menu";
+import { LogoMark } from "@/components/Logo";
+import { getMenu } from "@/lib/menu";
 import { site, whatsappLink } from "@/lib/site";
 
 export const metadata = {
@@ -38,8 +38,7 @@ export const revalidate = 60;
 
 export default async function AboutPage() {
   const menu = await getMenu();
-  const bySlug = (slug: string) =>
-    menu.find((c) => c.slug === slug)?.image ?? heroImage;
+  const index = menu.slice(0, 7);
 
   return (
     <>
@@ -65,26 +64,30 @@ export default async function AboutPage() {
       <section className="bg-sand-50 pb-20 lg:pb-28">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <Reveal>
-            <div className="relative">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-editorial">
-                <Image
-                  src={bySlug("seafood-platters")}
-                  alt="A seafood platter at The Sea Pride"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 45vw"
-                  className="object-cover"
-                />
+            <div className="flex h-full flex-col justify-between border border-ink/15 bg-sand-100/60 p-7 sm:p-9">
+              <div className="flex items-start justify-between">
+                <LogoMark className="h-16 w-16 text-sea-600" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-ink-muted">
+                  Ring Road · Bodija
+                </span>
               </div>
-              <div className="absolute -bottom-5 -right-3 w-36 overflow-hidden rounded-2xl border-4 border-sand-50 shadow-lg sm:-right-6 sm:w-44">
-                <div className="relative aspect-square">
-                  <Image
-                    src={bySlug("from-the-grill")}
-                    alt="Charcoal-grilled catch"
-                    fill
-                    sizes="200px"
-                    className="object-cover"
-                  />
+              <div className="mt-16">
+                <p className="font-display text-[clamp(1.7rem,2.8vw,2.3rem)] leading-[1.08] tracking-[-0.01em] text-ink">
+                  Sun on the water,
+                  <br />
+                  salt on the table,
+                  <br />
+                  <span className="italic text-sea-600">fire in the kitchen.</span>
+                </p>
+                <div className="mt-6 flex flex-wrap gap-2 border-t border-ink/10 pt-5">
+                  {["Seafood", "Grill", "Platters", "Bar"].map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-ink/15 px-3 py-1 text-[11px] font-medium text-ink-soft"
+                    >
+                      {tag}
+                    </span>
+                  ))}
                 </div>
               </div>
             </div>
@@ -107,9 +110,7 @@ export default async function AboutPage() {
                 food that is generous without being fussy. Whether it is a family celebration or a
                 quiet Tuesday, the table is set the same way.
               </p>
-              <p>
-                Order in, or come and sit with us. Either way, you get the coast.
-              </p>
+              <p>Order in, or come and sit with us. Either way, you get the coast.</p>
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
@@ -214,25 +215,48 @@ export default async function AboutPage() {
           </Reveal>
 
           <Reveal delay={80}>
-            <div className="grid h-full grid-rows-2 gap-5">
-              <div className="relative overflow-hidden rounded-2xl">
-                <Image
-                  src={bySlug("starters-and-salads")}
-                  alt="Bright starters"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 45vw"
-                  className="object-cover"
-                />
+            <div className="flex h-full flex-col rounded-2xl border border-ink/15 bg-sand-100/60 p-7 sm:p-9">
+              <div className="flex items-baseline justify-between gap-4">
+                <p className="eyebrow text-sea-600">On the menu</p>
+                <Link
+                  href="/menu"
+                  className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft transition-colors hover:text-sea-600"
+                >
+                  Full menu
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
               </div>
-              <div className="relative overflow-hidden rounded-2xl">
-                <Image
-                  src={bySlug("wine")}
-                  alt="The bar"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 45vw"
-                  className="object-cover"
-                />
-              </div>
+              {index.length > 0 ? (
+                <ul className="mt-5 divide-y divide-ink/10 border-y border-ink/10">
+                  {index.map((cat, i) => (
+                    <li key={cat.id}>
+                      <Link
+                        href={`/menu#${cat.slug}`}
+                        className="group flex items-center gap-3 py-3.5 transition-colors hover:text-sea-600"
+                      >
+                        <span className="w-6 shrink-0 font-mono text-[11px] text-ink-muted">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <span className="font-display text-lg text-ink transition-colors group-hover:text-sea-600">
+                          {cat.displayName}
+                        </span>
+                        <span className="leaders" />
+                        <span className="shrink-0 text-xs text-ink-muted">
+                          {cat.items.length} dishes
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-6 text-sm leading-relaxed text-ink-muted">
+                  The menu is being set. Ask us on WhatsApp what is fresh today.
+                </p>
+              )}
+              <p className="mt-auto pt-6 text-xs leading-relaxed text-ink-muted">
+                The kitchen updates the menu as the day moves, so what you see online is what is
+                being served.
+              </p>
             </div>
           </Reveal>
         </div>

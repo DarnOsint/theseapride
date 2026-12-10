@@ -46,10 +46,6 @@ export const metadata: Metadata = {
     description:
       "Fresh catch, charcoal grills and generous platters in the heart of Ibadan.",
   },
-  icons: {
-    icon: "/favicon.svg",
-    apple: "/apple-touch-icon.svg",
-  },
   alternates: { canonical: "/" },
 };
 

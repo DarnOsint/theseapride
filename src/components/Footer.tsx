@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MapPin, Phone, Mail, ArrowUpRight } from "lucide-react";
+import Logo from "@/components/Logo";
 import { navLinks, site, whatsappLink } from "@/lib/site";
 
 function Instagram({ className = "" }: { className?: string }) {
@@ -17,8 +18,11 @@ export default function Footer() {
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <p className="eyebrow text-sea-600">Ring Road · Ibadan</p>
-            <p className="mt-4 font-display text-3xl leading-tight text-ink lg:text-4xl">
-              The Sea Pride
+            <div className="mt-4 text-ink">
+              <Logo markClassName="h-11 w-11" wordClassName="text-3xl lg:text-4xl" tagline={false} />
+            </div>
+            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.22em] text-ink-muted">
+              Coastal kitchen · Seafood
             </p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-muted">
               Fresh catch, charcoal grills and generous platters — served slowly, in a room built
