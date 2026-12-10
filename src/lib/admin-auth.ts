@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "crypto";
+import { createHash } from "crypto";
 import { cookies } from "next/headers";
 
 const ADMIN_COOKIE = "bukola_session";
@@ -39,17 +39,6 @@ const loginAttempts = new Map<string, { count: number; lastAttempt: number }>();
 const MAX_ATTEMPTS = 5;
 const WINDOW_MS = 15 * 60 * 1000;
 
-function getClientIp(): string {
-  try {
-    const { headers } = require("next/headers");
-    const h = headers();
-    const forwarded = h.get("x-forwarded-for");
-    return forwarded?.split(",")[0]?.trim() || "unknown";
-  } catch {
-    return "unknown";
-  }
-}
-
 export function checkRateLimit(ip: string): { allowed: boolean; remaining: number } {
   const now = Date.now();
   const entry = loginAttempts.get(ip);
@@ -65,7 +54,6 @@ export function checkRateLimit(ip: string): { allowed: boolean; remaining: numbe
   }
 
   if (entry.count >= MAX_ATTEMPTS) {
-    const resetIn = Math.ceil((WINDOW_MS - (now - entry.lastAttempt)) / 1000 / 60);
     return { allowed: false, remaining: 0 };
   }
 

@@ -1,6 +1,15 @@
-import { isAuthenticated } from "@/lib/admin-auth";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
+import {
+  UtensilsCrossed,
+  LayoutList,
+  Star,
+  ImageIcon,
+  ExternalLink,
+  ArrowRight,
+} from "lucide-react";
+import { isAuthenticated } from "@/lib/admin-auth";
 
 export default async function DashboardPage() {
   if (!(await isAuthenticated())) redirect("/bukola/login");
@@ -9,56 +18,160 @@ export default async function DashboardPage() {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
   const sb = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
 
-  const [{ count: categories }, { count: menuItems }, { count: reservations }, { count: settings }] =
-    await Promise.all([
-      sb.from("menu_categories").select("*", { count: "exact", head: true }),
-      sb.from("menu_items").select("*", { count: "exact", head: true }),
-      sb.from("reservations").select("*", { count: "exact", head: true }),
-      sb.from("site_settings").select("*", { count: "exact", head: true }),
-    ]);
+  const [
+    categories,
+    visibleCategories,
+    items,
+    available,
+    featured,
+    onSite,
+    withImages,
+    withDescriptions,
+  ] = await Promise.all([
+    sb.from("menu_categories").select("*", { count: "exact", head: true }),
+    sb.from("menu_categories").select("*", { count: "exact", head: true }).eq("show_on_website", true),
+    sb.from("menu_items").select("*", { count: "exact", head: true }),
+    sb.from("menu_items").select("*", { count: "exact", head: true }).eq("is_available", true),
+    sb.from("menu_items").select("*", { count: "exact", head: true }).eq("is_featured", true),
+    sb.from("menu_items").select("*", { count: "exact", head: true }).eq("show_on_website", true),
+    sb.from("menu_items").select("*", { count: "exact", head: true }).not("image_url", "is", null),
+    sb.from("menu_items").select("*", { count: "exact", head: true }).not("description", "is", null),
+  ]);
+
+  const total = items.count ?? 0;
+  const photos = withImages.count ?? 0;
+  const described = withDescriptions.count ?? 0;
+  const readiness = total ? Math.round(((photos + described) / (total * 2)) * 100) : 0;
 
   const stats = [
-    { label: "Menu Categories", value: categories || 0, icon: "📂", color: "bg-sky-500" },
-    { label: "Menu Items", value: menuItems || 0, icon: "🍽️", color: "bg-sea-500" },
-    { label: "Reservations", value: reservations || 0, icon: "📅", color: "bg-emerald-500" },
-    { label: "Site Settings", value: settings || 0, icon: "⚙️", color: "bg-violet-500" },
+    {
+      label: "Sections",
+      value: `${visibleCategories.count ?? 0}/${categories.count ?? 0}`,
+      hint: "visible on site",
+      icon: LayoutList,
+      accent: "text-sky-300",
+    },
+    {
+      label: "Dishes",
+      value: String(total),
+      hint: `${onSite.count ?? 0} on the website`,
+      icon: UtensilsCrossed,
+      accent: "text-sea-300",
+    },
+    {
+      label: "Available",
+      value: `${available.count ?? 0}/${total}`,
+      hint: "on the pass today",
+      icon: Star,
+      accent: "text-amber-300",
+    },
+    {
+      label: "Featured",
+      value: String(featured.count ?? 0),
+      hint: "on the homepage",
+      icon: Star,
+      accent: "text-coral-400",
+    },
   ];
 
   return (
-    <div>
-      <h1 className="text-2xl font-serif font-bold text-white mb-1">Dashboard</h1>
-      <p className="text-sea-400 text-sm mb-8">Overview of your website</p>
+    <div className="max-w-6xl">
+      <h1 className="font-display text-3xl text-white">Dashboard</h1>
+      <p className="mt-1 text-sm text-sand-200/50">
+        A quick read on what the public site is showing right now.
+      </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-        {stats.map((stat) => (
-          <div key={stat.label} className="bg-sea-900/80 border border-sea-800 rounded-2xl p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <div className={`w-12 h-12 ${stat.color} rounded-xl flex items-center justify-center text-white text-xl shadow-lg`}>
-                {stat.icon}
-              </div>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div
+              key={stat.label}
+              className="rounded-2xl border border-white/10 bg-white/[0.03] p-5"
+            >
+              <Icon className={`h-5 w-5 ${stat.accent}`} />
+              <p className="mt-4 font-display text-3xl text-white">{stat.value}</p>
+              <p className="mt-1 text-sm text-sand-100/70">{stat.label}</p>
+              <p className="mt-0.5 text-[11px] text-sand-200/35">{stat.hint}</p>
             </div>
-            <p className="text-3xl font-bold text-white">{stat.value}</p>
-            <p className="text-sm text-sea-400 mt-1">{stat.label}</p>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      <div className="bg-sea-900/80 border border-sea-800 rounded-2xl p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-white mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <a href="/bukola/menu" className="block p-4 bg-sea-800/50 border border-sea-700 rounded-xl hover:bg-sea-700/50 transition-colors">
-            <p className="font-semibold text-sea-200">Manage Menu</p>
-            <p className="text-sm text-sea-400 mt-1">Add or edit categories &amp; items</p>
-          </a>
-          <a href="/bukola/settings" className="block p-4 bg-sea-800/50 border border-sea-700 rounded-xl hover:bg-sea-700/50 transition-colors">
-            <p className="font-semibold text-sea-200">Site Settings</p>
-            <p className="text-sm text-sea-400 mt-1">Social links, contact info, content</p>
-          </a>
-          <a href="/" target="_blank" className="block p-4 bg-sea-800/50 border border-sea-700 rounded-xl hover:bg-sea-700/50 transition-colors">
-            <p className="font-semibold text-sea-200">View Site</p>
-            <p className="text-sm text-sea-400 mt-1">Open the public website</p>
-          </a>
-        </div>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-display text-xl text-white">Website readiness</h2>
+              <p className="mt-1 text-sm text-sand-200/50">
+                Dishes with a photo and a description read best on the site.
+              </p>
+            </div>
+            <span className="font-display text-3xl text-sea-300">{readiness}%</span>
+          </div>
+
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-sea-500 to-sea-300"
+              style={{ width: `${readiness}%` }}
+            />
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+              <p className="flex items-center gap-2 text-sm text-sand-100/70">
+                <ImageIcon className="h-4 w-4 text-sea-300" /> Photos
+              </p>
+              <p className="mt-2 font-display text-2xl text-white">
+                {photos}
+                <span className="text-sm text-sand-200/40"> / {total}</span>
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+              <p className="flex items-center gap-2 text-sm text-sand-100/70">
+                <UtensilsCrossed className="h-4 w-4 text-sea-300" /> Descriptions
+              </p>
+              <p className="mt-2 font-display text-2xl text-white">
+                {described}
+                <span className="text-sm text-sand-200/40"> / {total}</span>
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/bukola/menu"
+            className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-sea-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sea-400"
+          >
+            Open menu editor <ArrowRight className="h-4 w-4" />
+          </Link>
+        </section>
+
+        <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+          <h2 className="font-display text-xl text-white">Quick links</h2>
+          <div className="mt-4 space-y-2.5">
+            <Link
+              href="/menu"
+              target="_blank"
+              className="flex items-center justify-between rounded-xl border border-white/10 px-4 py-3 text-sm text-sand-100/80 transition-colors hover:border-sea-400/40 hover:text-white"
+            >
+              Public menu <ExternalLink className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/"
+              target="_blank"
+              className="flex items-center justify-between rounded-xl border border-white/10 px-4 py-3 text-sm text-sand-100/80 transition-colors hover:border-sea-400/40 hover:text-white"
+            >
+              Homepage <ExternalLink className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/contact"
+              target="_blank"
+              className="flex items-center justify-between rounded-xl border border-white/10 px-4 py-3 text-sm text-sand-100/80 transition-colors hover:border-sea-400/40 hover:text-white"
+            >
+              Contact page <ExternalLink className="h-4 w-4" />
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   );

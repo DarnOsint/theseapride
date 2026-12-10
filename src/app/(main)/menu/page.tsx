@@ -1,140 +1,189 @@
-import { Waves } from "lucide-react";
-import { getMenuData, getWhatsAppUrl, formatPrice } from "@/lib/menu-config";
-import { getSiteConfig } from "@/lib/site-config";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowUpRight, Sparkles } from "lucide-react";
+import MenuNav from "@/components/MenuNav";
+import Reveal from "@/components/Reveal";
+import { getMenu, getMenuCount, formatPrice, heroImage } from "@/lib/menu";
+import { site, whatsappLink } from "@/lib/site";
+
+export const metadata = {
+  title: "Menu",
+  description:
+    "The full Sea Pride menu — seafood platters, charcoal grills, soups, rice, pasta and a considered drinks list. Prices update live from the kitchen.",
+};
+
+export const revalidate = 30;
 
 export default async function MenuPage() {
-  const [menuData, config] = await Promise.all([
-    getMenuData(),
-    getSiteConfig(),
-  ]);
+  const [menu, counts] = await Promise.all([getMenu(), getMenuCount()]);
+  const cover = menu.find((c) => c.slug === "seafood-platters")?.image ?? heroImage;
 
   return (
     <>
-      <section className="bg-sea-900 py-16 lg:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 bg-sea-800/60 text-sea-200 px-4 py-1.5 rounded-full text-sm font-medium mb-4 border border-sea-700/50">
-            <Waves className="w-4 h-4" />
-            {config.menu_hero_badge}
+      {/* ─────────── Hero ─────────── */}
+      <section className="relative overflow-hidden bg-sand-50">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(18,128,126,0.13),transparent_65%)]"
+        />
+        <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-5 pb-12 pt-14 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:pb-16 lg:pt-20">
+          <div>
+            <p className="eyebrow flex items-center gap-2 text-sea-600">
+              <span className="h-1.5 w-1.5 rounded-full bg-coral-500" />
+              {counts.dishes} dishes · {counts.categories} sections
+            </p>
+            <h1 className="mt-4 font-display text-[clamp(3rem,9vw,6.5rem)] font-medium leading-[0.9] tracking-[-0.03em] text-ink">
+              The <span className="italic text-sea-600">Menu</span>
+            </h1>
           </div>
-          <h1 className="text-4xl lg:text-5xl font-serif font-bold text-white">
-            {config.menu_hero_title}
-          </h1>
-          <p className="mt-4 text-sea-300 max-w-xl mx-auto">
-            {config.menu_hero_subtitle}
-          </p>
-          <div className="mt-6 inline-flex items-center gap-2 bg-green-900/40 border border-green-700/30 text-green-300 px-4 py-2 rounded-full text-sm">
-            <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-            </svg>
-            {config.menu_whatsapp_badge}
+          <div className="max-w-sm">
+            <p className="text-sm leading-relaxed text-ink-soft">
+              Everything is cooked to order. Prices are in Nigerian Naira and update live from the
+              kitchen — if it is on this page, it is on the pass today.
+            </p>
+            <a
+              href={whatsappLink("Hello Sea Pride! I'd like to place an order.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-sand-50 transition-colors hover:bg-sea-600"
+            >
+              Order on WhatsApp
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
           </div>
         </div>
       </section>
 
-      <section className="py-16 lg:py-24 bg-site">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          {menuData.map((category) => (
-            <div key={category.id}>
-              <div className="flex items-center gap-3 mb-8">
-                <span className="text-3xl">{category.icon}</span>
-                <h2 className="text-2xl lg:text-3xl font-serif font-bold text-site">
-                  {category.name}
-                </h2>
-                {category.note && (
-                  <span className="text-xs bg-sea-800/40 text-sea-300 px-2.5 py-1 rounded-full font-medium">
-                    {category.note}
-                  </span>
-                )}
-                <div className="flex-1 h-px bg-gradient-to-r from-sea-600 to-transparent ml-4" />
-              </div>
+      {/* ─────────── Category nav ─────────── */}
+      <MenuNav
+        items={menu.map((c) => ({
+          slug: c.slug,
+          label: c.displayName,
+          count: c.items.length,
+        }))}
+      />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {category.items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="group flex flex-col sm:flex-row rounded-xl border border-card-border bg-card-bg overflow-hidden hover:border-sea-700 hover:shadow-md transition-all"
-                  >
-                    {item.image && (
-                      <div className="sm:w-36 h-36 shrink-0 overflow-hidden bg-sea-900">
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          loading="lazy"
-                        />
-                      </div>
-                    )}
-                    <div className="flex-1 flex flex-col p-4 justify-between min-w-0">
-                      <div>
-                        <div className="flex justify-between items-start gap-2">
-                          <h3 className="font-semibold text-site text-sm leading-snug">
-                            {item.name}
-                          </h3>
-                          <span className="text-base font-bold text-sea-400 whitespace-nowrap shrink-0">
-                            {formatPrice(item.price)}
-                          </span>
-                        </div>
-                        {Array.isArray(item.includes) && item.includes.length > 0 && (
-                          <details className="mt-1.5">
-                            <summary className="text-xs text-site-secondary hover:text-sea-400 cursor-pointer">
-                              What&apos;s included
-                            </summary>
-                            <ul className="mt-1.5 flex flex-wrap gap-1">
-                              {item.includes.map((inc) => (
-                                <li
-                                  key={inc}
-                                  className="text-xs bg-sea-800/40 text-sea-300 px-2 py-0.5 rounded-full"
-                                >
-                                  {inc}
-                                </li>
-                              ))}
-                            </ul>
-                          </details>
-                        )}
-                        {item.serves && (
-                          <p className="text-xs text-site-secondary mt-1">
-                            Serves: {item.serves}
-                          </p>
-                        )}
-                      </div>
-                      <div className="mt-2 pt-2 border-t border-card-border flex justify-end">
-                        <a
-                          href={getWhatsAppUrl(item.name)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-semibold px-3.5 py-2 rounded-full transition-all hover:shadow-lg"
-                        >
-                          <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5">
-                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                          </svg>
-                          Order
-                        </a>
-                      </div>
+      {/* ─────────── Sections ─────────── */}
+      <div className="bg-sand-50">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          {menu.map((cat, index) => (
+            <section
+              key={cat.id}
+              id={cat.slug}
+              className="scroll-mt-32 border-t border-ink/10 py-14 first:border-t-0 lg:scroll-mt-36 lg:py-20"
+            >
+              <Reveal>
+                <div className="mb-9 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="flex items-start gap-4">
+                    <span className="mt-1 font-mono text-xs text-ink-muted">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <h2 className="font-display text-[clamp(1.75rem,4vw,2.6rem)] leading-[1.02] tracking-[-0.02em] text-ink">
+                        {cat.displayName}
+                      </h2>
+                      {cat.note && (
+                        <p className="mt-2 max-w-lg text-sm leading-relaxed text-ink-muted">
+                          {cat.note}
+                        </p>
+                      )}
                     </div>
                   </div>
+                  <span className="shrink-0 text-xs uppercase tracking-[0.16em] text-ink-muted">
+                    {cat.items.length} dishes
+                  </span>
+                </div>
+              </Reveal>
+
+              <div className="grid gap-x-10 gap-y-7 lg:grid-cols-2">
+                {cat.items.map((item) => (
+                  <article key={item.id} className="group">
+                    <div className="flex items-baseline gap-2">
+                      <h3 className="font-medium leading-snug text-ink">{item.name}</h3>
+                      <span className="leaders" />
+                      <span className="whitespace-nowrap font-display text-lg text-sea-600">
+                        {formatPrice(item.price)}
+                      </span>
+                    </div>
+                    {item.description && (
+                      <p className="mt-1 max-w-prose text-sm leading-relaxed text-ink-muted">
+                        {item.description}
+                      </p>
+                    )}
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      {item.serves && (
+                        <span className="rounded-full bg-sand-200/70 px-2.5 py-0.5 text-[11px] text-ink-soft">
+                          Serves {item.serves}
+                        </span>
+                      )}
+                      {item.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full bg-sand-200/70 px-2.5 py-0.5 text-[11px] text-ink-soft"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                      <a
+                        href={whatsappLink(`Hello Sea Pride! I'd like to order the ${item.name}.`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted opacity-0 transition-all hover:text-sea-600 group-hover:opacity-100"
+                      >
+                        Order
+                        <ArrowUpRight className="h-3 w-3" />
+                      </a>
+                    </div>
+                  </article>
                 ))}
               </div>
-            </div>
+            </section>
           ))}
+        </div>
+      </div>
+
+      {/* ─────────── Closing note ─────────── */}
+      <section className="border-t border-ink/10 bg-sand-100 py-16 lg:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-[1.2fr_0.8fr]">
+          <div>
+            <p className="eyebrow flex items-center gap-2 text-sea-600">
+              <Sparkles className="h-3.5 w-3.5" />
+              A note from the kitchen
+            </p>
+            <p className="mt-4 max-w-2xl font-display text-[clamp(1.5rem,3.2vw,2.3rem)] leading-[1.1] tracking-[-0.01em] text-ink">
+              Allergies or a favourite dish not listed? Tell us — the kitchen is happy to make
+              something just for your table.
+            </p>
+            <p className="mt-4 text-sm text-ink-muted">
+              Delivery available within Ibadan. Call{" "}
+              <a href={site.phoneHref} className="font-medium text-ink underline-offset-4 hover:underline">
+                {site.phoneDisplay}
+              </a>
+              .
+            </p>
+          </div>
+          <div className="relative h-48 overflow-hidden rounded-2xl lg:h-56">
+            <Image
+              src={cover}
+              alt="Seafood platter"
+              fill
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              className="object-cover"
+            />
+          </div>
         </div>
       </section>
 
-      <section className="py-12 bg-site-secondary border-t border-card-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-site-secondary text-sm">
-            {config.menu_footer_text}
-          </p>
-          <a
-            href={`https://wa.me/${config.whatsapp_number}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-full font-semibold transition-all"
+      <section className="bg-sand-50 py-14">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-5 text-center sm:px-8">
+          <p className="eyebrow text-ink-muted">Ready when you are</p>
+          <Link
+            href="/contact"
+            className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-sand-50 transition-colors hover:bg-sea-600"
           >
-            <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-            </svg>
-            {config.menu_footer_cta}
-          </a>
+            Reserve a table
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
         </div>
       </section>
     </>

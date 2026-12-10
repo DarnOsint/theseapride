@@ -1,40 +1,70 @@
-import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Fraunces, Manrope } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const manrope = Manrope({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-manrope",
+  display: "swap",
 });
 
-const playfair = Playfair_Display({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  variable: "--font-playfair",
+  variable: "--font-fraunces",
+  display: "swap",
+  axes: ["opsz", "SOFT", "WONK"],
 });
+
+const siteUrl = "https://www.theseapride.com";
 
 export const metadata: Metadata = {
-  title: "TheSeaPride | Premium Seafood Restaurant",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "The Sea Pride — Seafood Restaurant in Ibadan",
+    template: "%s · The Sea Pride",
+  },
   description:
-    "Experience the finest seafood dining at TheSeaPride. Fresh catches, bold flavors, and unforgettable coastal cuisine in Ibadan.",
+    "The Sea Pride is a coastal seafood restaurant in Ibadan. Fresh catch, charcoal grills, generous platters and a warm, unhurried table. Explore the menu and reserve your seat.",
+  keywords: [
+    "The Sea Pride",
+    "Seafood restaurant Ibadan",
+    "seafood platter Ibadan",
+    "grilled fish Ibadan",
+    "restaurant Ring Road Ibadan",
+  ],
+  openGraph: {
+    title: "The Sea Pride — Seafood Restaurant in Ibadan",
+    description:
+      "Fresh catch, charcoal grills and generous platters in the heart of Ibadan.",
+    url: siteUrl,
+    siteName: "The Sea Pride",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "The Sea Pride — Seafood Restaurant in Ibadan",
+    description:
+      "Fresh catch, charcoal grills and generous platters in the heart of Ibadan.",
+  },
   icons: {
     icon: "/favicon.svg",
     apple: "/apple-touch-icon.svg",
   },
-  verification: {
-    google: "0USCBeAtG8R5zfzLyo-SncDPMtMjUYagzEA09hZ-K6M",
-  },
+  alternates: { canonical: "/" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#fbf8f1",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} dark`}>
-      <body className="antialiased font-sans bg-site text-site">
-        {children}
-      </body>
+    <html lang="en" className={`${manrope.variable} ${fraunces.variable}`}>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }
